@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NØVAK v1.1 TEST</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090d16;color:#f5f7fb;font:15px Arial}main{max-width:760px;margin:auto;padding:15px}header{text-align:center;padding:22px}.logo{font-size:36px;font-weight:900;letter-spacing:7px}.muted{color:#9ba9bd;font-size:12px}nav{display:flex;gap:7px;margin:10px 0}button,select,input{width:100%;padding:13px;border-radius:10px;border:1px solid #39485f;background:#0d1421;color:white;font-size:15px}button{background:#8df0c2;color:#07150e;font-weight:bold;border:0;cursor:pointer}button.secondary{background:#29374d;color:white}button:disabled{opacity:.5}.panel{background:#151d2b;border:1px solid #2a3850;border-radius:16px;padding:17px;margin:13px 0}h2{font-size:17px}.balance{font-size:34px;font-weight:bold;margin:10px 0}.mint{color:#8df0c2}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:#0d1421;border:1px solid #29364b;border-radius:10px;padding:12px;min-width:0}.stat strong{display:block;margin-top:5px;font-size:18px;overflow-wrap:anywhere}label{display:block;color:#aab7c9;font-size:12px;margin:12px 0 5px}.addr{font:11px monospace;color:#8df0c2;overflow-wrap:anywhere;background:#0d1421;padding:10px;border-radius:9px;margin-top:10px}.status{font-size:12px;color:#aab7c9;margin-top:10px;line-height:1.5}.entry{border-top:1px solid #29364b;padding:12px 0;font-size:13px;overflow-wrap:anywhere}.tab{display:none}.tab.active{display:block}.warn{font-size:12px;line-height:1.5;color:#f7d98b;background:#2b2415;border:1px solid #66552c;border-radius:12px;padding:12px;margin-top:16px}.progress{height:12px;background:#0d1421;border:1px solid #34445d;border-radius:20px;overflow:hidden;margin-top:10px}.progress>div{height:100%;width:0;background:#8df0c2;transition:width .25s}.tag{display:inline-block;padding:4px 7px;border-radius:6px;background:#26364a;color:#c9d8eb;font-size:10px;margin:3px 0}.small{font-size:11px;color:#9ba9bd;line-height:1.5}.tabbtn{flex:1;font-size:12px;padding:12px 5px}footer{text-align:center;color:#77869c;font-size:11px;padding:18px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="logo">NØVAK</div>
+<div class="muted">NVK · RED DE PRUEBA COMPARTIDA · v1.1 TEST</div>
+<div id="syncStatus" class="status">Conectando con la red de prueba…</div>
+</header>
+
+<nav>
+<button class="secondary tabbtn" data-tab="wallet">Billetera</button>
+<button class="secondary tabbtn" data-tab="mine">Minería</button>
+<button class="secondary tabbtn" data-tab="chain">Explorador</button>
+</nav>
+
+<section id="wallet" class="tab active">
+<div class="panel">
+<h2>Billetera de prueba</h2>
+<label>Usuario</label>
+<select id="walletSelect">
+<option value="0">Jhonael</option>
+<option value="1">Usuario 2</option>
+</select>
+<div class="muted">SALDO DISPONIBLE</div>
+<div class="balance"><span id="balance">0</span> <span class="mint">NVK</span></div>
+<div id="address" class="addr"></div>
+<button id="copyBtn" class="secondary" style="margin-top:8px">Copiar dirección</button>
+<div class="grid" style="margin-top:12px">
+<div class="stat"><span class="muted">Emitidos</span><strong id="issued">0</strong></div>
+<div class="stat"><span class="muted">Bloques</span><strong id="blockCount">0</strong></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Enviar NVK de prueba</h2>
+<label>Destinatario</label>
+<select id="recipient">
+<option value="1">Usuario 2</option>
+<option value="0">Jhonael</option>
+</select>
+<label>Cantidad</label>
+<input id="amount" type="number" min="0.000001" step="0.000001" placeholder="Ej. 5">
+<button id="sendBtn" style="margin-top:10px">Enviar NVK de prueba</button>
+<div id="sendStatus" class="status"></div>
+</div>
+
+<div class="panel">
+<h2>Mis movimientos</h2>
+<div id="history" class="muted">No hay movimientos.</div>
+</div>
+</section>
+
+<section id="mine" class="tab">
+<div class="panel">
+<h2>Minería de recompensa variable</h2>
+<p class="muted">Cada bloque recibe una recompensa aleatoria entre el 50% y el 100% del máximo vigente. El máximo se reduce cada 210,000 bloques.</p>
+<label>Minar para</label>
+<select id="miner">
+<option value="0">Jhonael</option>
+<option value="1">Usuario 2</option>
+</select>
+<div class="grid">
+<div class="stat"><span class="muted">Recompensa máxima</span><strong id="reward" class="mint">50 NVK</strong></div>
+<div class="stat"><span class="muted">Próximo bloque</span><strong id="nextHeight">1</strong></div>
+</div>
+<button id="mineBtn" style="margin-top:12px">⛏️ Minar bloque</button>
+<div id="mineStatus" class="status">Listo para minar.</div>
+<div id="lastHash" class="addr">Todavía no hay bloques.</div>
+</div>
+</section>
+
+<section id="chain" class="tab">
+<div class="panel">
+<h2>Resumen de la red de prueba</h2>
+<div class="grid">
+<div class="stat"><span class="muted">Altura actual</span><strong id="height">0</strong></div>
+<div class="stat"><span class="muted">Bloques guardados</span><strong id="blockTotal">0</strong></div>
+<div class="stat"><span class="muted">NVK emitidos</span><strong id="chainIssued">0</strong></div>
+<div class="stat"><span class="muted">NVK restantes</span><strong id="remaining">21,000,000</strong></div>
+</div>
+<p class="small">Progreso del límite de emisión: <b id="supplyPercent">0%</b></p>
+<div class="progress"><div id="supplyBar"></div></div>
+<button id="validateBtn" style="margin-top:13px">✓ Validar cadena</button>
+<div id="validationStatus" class="status">Pendiente de validación.</div>
+</div>
+
+<div class="panel">
+<h2>Buscar bloque</h2>
+<label>Altura o hash</label>
+<input id="blockSearch" placeholder="Ej. 1 o pega un hash">
+<button id="searchBtn" class="secondary" style="margin-top:8px">Buscar</button>
+<div id="searchResult" class="status">Busca un bloque por su número o hash.</div>
+</div>
+
+<div class="panel">
+<h2>Bloques recientes</h2>
+<div id="blocks" class="muted">Todavía no hay bloques.</div>
+</div>
+
+<div class="panel">
+<h2>Transacciones registradas</h2>
+<div class="small">Transferencias compartidas entre las dos billeteras de demostración.</div>
+<div id="allTransactions" style="margin-top:8px" class="muted">No hay transacciones.</div>
+</div>
+</section>
+
+<div class="warn">
+<b>DEMO EDUCATIVA.</b> NVK no es dinero ni una criptomoneda real, no tiene valor monetario ni se puede retirar. Esta prueba usa una base de datos pública sin cuentas: cualquiera que conozca el proyecto podría enviar datos falsos o saturarlo. No uses dinero, contraseñas ni claves privadas. La minería y validación son demostraciones, no seguridad de consenso.
+</div>
+<footer>BE DIFFERENT. BE NØVAK. · TEST ONLY</footer>
+</main>
+
+<script>
+(()=>{
+"use strict";
+
+const URL="https://pbdrpdhdwewcahnnoxmk.supabase.co";
+const KEY="sb_publishable_979HtsVQawzUeun1ZykVvg_hT9N0ulW";
+const TABLE="novak_blocks";
+const UNIT=1000000;
+const MAX=21000000*UNIT;
+const HALVING=210000;
+const START=50*UNIT;
+const PREFIX="00";
+
+const wallets=[
+{name:"Jhonael",address:"NVK-00000000000000000000000000000001"},
+{name:"Usuario 2",address:"NVK-00000000000000000000000000000002"}
+];
+
+let blocks=[],transactions=[],mining=false,knownIds=new Set();
+
+const el=id=>document.getElementById(id);
+const fmt=n=>(n/UNIT).toFixed(6).replace(/\.?0+$/,"");
+const rewardAt=h=>{
+let k=Math.floor((h-1)/HALVING);
+return k>=53?0:Math.floor(START/Math.pow(2,k));
+};
+
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+function sha256(ascii){
+const math=Math,words=[],K=[];
+const prime=n=>{
+for(let j=2;j*j<=n;j++)if(n%j===0)return false;
+return true
+};
+for(let n=2,c=0;c<64;n++)if(prime(n)){
+if(c<8)words[c]=math.floor((math.sqrt(n)%1)*4294967296);
+K[c]=math.floor((math.cbrt(n)%1)*4294967296);
+c++
+}
+let msg=unescape(encodeURIComponent(ascii)),bitLen=msg.length*8;
+msg+="\x80";
+while(msg.length%64!==56)msg+="\x00";
+for(let i=7;i>=0;i--)msg+=String.fromCharCode(i<4?(bitLen>>>(i*8))&255:0);
+let H=words.slice(0,8),rotr=(x,n)=>(x>>>n)|(x<<(32-n));
+for(let off=0;off<msg.length;off+=64){
+let W=new Array(64);
+for(let i=0;i<16;i++)W[i]=((msg.charCodeAt(off+i*4)&255)<<24)|((msg.charCodeAt(off+i*4+1)&255)<<16)|((msg.charCodeAt(off+i*4+2)&255)<<8)|(msg.charCodeAt(off+i*4+3)&255);
+for(let i=16;i<64;i++){
+let x=W[i-15],y=W[i-2];
+let a=rotr(x,7)^rotr(x,18)^(x>>>3);
+let b=rotr(y,17)^rotr(y,19)^(y>>>10);
+W[i]=(W[i-16]+a+W[i-7]+b)|0
+}
+let[a,b,c,d,e,f,g,h]=H;
+for(let i=0;i<64;i++){
+let s1=rotr(e,6)^rotr(e,11)^rotr(e,25);
+let ch=(e&f)^(~e&g);
+let t1=(h+s1+ch+K[i]+W[i])|0;
+let s0=rotr(a,2)^rotr(a,13)^rotr(a,22);
+let maj=(a&b)^(a&c)^(b&c);
+let t2=(s0+maj)|0;
+h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0
+}
+H=[
+(H[0]+a)|0,(H[1]+b)|0,(H[2]+c)|0,(H[3]+d)|0,
+(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0
+]
+}
+return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("")
+}
+
+function payload(b){
+return b.height+"|"+b.previousHash+"|"+b.timestamp+"|"+b.miner+"|"+b.reward+"|"+b.nonce
+}
+
+function headers(extra={}){
+return{
+apikey:KEY,
+Authorization:"Bearer "+KEY,
+"Content-Type":"application/json",
+...extra
+}
+}
+
+async function getRemote(){
+const r=await fetch(URL+"/rest/v1/novak_blocks?select=id,block_data&order=id.asc",{headers:headers()});
+if(!r.ok)throw Error("No se pudieron leer los datos ("+r.status+")");
+return await r.json()
+}
+
+async function postEvent(event){
+const r=await fetch(URL+"/rest/v1/novak_blocks",{
+method:"POST",
+headers:headers({Prefer:"return=minimal"}),
+body:JSON.stringify({block_data:event})
+});
+if(!r.ok){
+let t=await r.text();
+throw Error("No se pudo guardar ("+r.status+"): "+t.slice(0,180))
+}
+}
+
+function rebuild(rows){
+let nextBlocks=[],nextTx=[],ids=new Set();
+for(const row of rows){
+ids.add(row.id);
+let e=row.block_data;
+if(!e||typeof e!=="object")continue;
+if(e.type==="block"&&e.block&&e.block.height===nextBlocks.length+1)nextBlocks.push(e.block);
+else if(e.type==="tx"&&Number.isInteger(e.from)&&Number.isInteger(e.to)&&e.from!==e.to&&Number.isSafeInteger(e.amount)&&e.amount>0)nextTx.push(e)
+}
+blocks=nextBlocks;
+transactions=nextTx;
+knownIds=ids
+}
+
+async function sync(){
+try{
+let rows=await getRemote();
+rebuild(rows);
+render();
+el("syncStatus").textContent="● Sincronizado · "+blocks.length+" bloques · datos compartidos";
+el("syncStatus").style.color="#8df0c2"
+}catch(e){
+el("syncStatus").textContent="Sin conexión: "+e.message;
+el("syncStatus").style.color="#ff9d9d"
+}
+}
+
+function balances(){
+let b=[0,0];
+for(const x of blocks)if(x.miner===0||x.miner===1)b[x.miner]+=x.reward;
+for(const t of transactions){
+b[t.from]-=t.amount;
+b[t.to]+=t.amount
+}
+return b
+}
+
+function render(){
+let id=Number(el("walletSelect").value),bal=balances();
+el("balance").textContent=fmt(bal[id]);
+el("address").textContent="Dirección de prueba compartida: "+wallets[id].address;
+el("issued").textContent=fmt(blocks.reduce((s,b)=>s+b.reward,0))+" / 21,000,000";
+el("blockCount").textContent=blocks.length;
+el("recipient").value=String(id===0?1:0);
+
+let tx=transactions.filter(t=>t.from===id||t.to===id).slice().reverse();
+
+el("history").innerHTML=tx.length?tx.map(t=>{
+let inc=t.to===id;
+return'<div class="entry"><b class="'+(inc?"mint":"")+'">'+(inc?"+":"−")+fmt(t.amount)+' NVK</b><br><span class="muted">'+(inc?"De: ":"Para: ")+safe(wallets[inc?t.from:t.to].name)+" · "+safe(t.date)+'</span></div>'
+}).join(""):"No hay movimientos.";
+
+let h=blocks.length+1;
+let r=Math.min(rewardAt(h),MAX-blocks.reduce((s,b)=>s+b.reward,0));
+el("reward").textContent=fmt(r)+" NVK máximo";
+el("nextHeight").textContent=h;
+el("height").textContent=blocks.length;
+el("blockTotal").textContent=blocks.length;
+
+let issued=blocks.reduce((s,b)=>s+b.reward,0);
+let remaining=Math.max(0,MAX-issued);
+let pct=Math.min(100,issued/MAX*100);
+
+el("chainIssued").textContent=fmt(issued);
+el("remaining").textContent=fmt(remaining);
+el("supplyPercent").textContent=pct.toFixed(6)+"%";
+el("supplyBar").style.width=pct+"%";
+
+el("blocks").innerHTML=blocks.length?blocks.slice().reverse().map(b=>
+'<div class="entry"><b>Bloque #'+b.height+'</b> · '+fmt(b.reward)+' NVK <span class="tag">MINADO</span><div class="addr">Hash: '+safe(b.hash)+'<br>Hash anterior: '+safe(b.previousHash)+'<br>Minero: '+safe(wallets[b.miner]?.name||"Desconocido")+'<br>Fecha: '+safe(b.timestamp)+'</div></div>'
+).join(""):"Todavía no hay bloques.";
+
+el("lastHash").textContent=blocks.length?"Último hash: "+blocks[blocks.length-1].hash:"Todavía no hay bloques.";
+
+el("allTransactions").innerHTML=transactions.length?transactions.slice().reverse().map(t=>
+'<div class="entry"><b>Transferencia</b> · '+fmt(t.amount)+' NVK<br><span class="muted">'+safe(wallets[t.from].name)+" → "+safe(wallets[t.to].name)+" · "+safe(t.date)+'</span></div>'
+).join(""):"No hay transacciones."
+}
+
+document.querySelectorAll("[data-tab]").forEach(b=>
+b.addEventListener("click",()=>{
+document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+el(b.dataset.tab).classList.add("active")
+})
+);
+
+el("walletSelect").addEventListener("change",render);
+
+el("sendBtn").addEventListener("click",async()=>{
+let from=Number(el("walletSelect").value);
+let to=Number(el("recipient").value);
+let amount=Number(el("amount").value);
+let units=Math.round(amount*UNIT);
+let bal=balances();
+
+if(from===to){
+el("sendStatus").textContent="Elige otra billetera.";
+return
+}
+if(!Number.isFinite(amount)||amount<=0||Math.abs(amount*UNIT-units)>0.000001){
+el("sendStatus").textContent="Cantidad inválida.";
+return
+}
+if(units>bal[from]){
+el("sendStatus").textContent="Saldo insuficiente.";
+return
+}
+
+el("sendBtn").disabled=true;
+try{
+await postEvent({
+type:"tx",
+from,to,amount:units,
+date:new Date().toISOString(),
+tx:Math.random().toString(36).slice(2)
+});
+el("amount").value="";
+el("sendStatus").textContent="Transferencia compartida guardada.";
+await sync()
+}catch(e){
+el("sendStatus").textContent=e.message
+}
+el("sendBtn").disabled=false
+});
+
+el("copyBtn").addEventListener("click",()=>{
+let a=wallets[Number(el("walletSelect").value)].address;
+if(navigator.clipboard&&window.isSecureContext)
+navigator.clipboard.writeText(a).then(()=>alert("Copiada")).catch(()=>prompt("Copia:",a));
+else prompt("Copia:",a)
+});
+
+let miningNow=false;
+
+el("mineBtn").addEventListener("click",async()=>{
+if(miningNow)return;
+await sync();
+
+let miner=Number(el("miner").value);
+let height=blocks.length+1;
+let issued=blocks.reduce((s,b)=>s+b.reward,0);
+let maxReward=Math.min(rewardAt(height),MAX-issued);
+
+if(maxReward<=0){
+el("mineStatus").textContent="Límite de emisión alcanzado.";
+return
+}
+
+let low=Math.ceil(maxReward/2);
+let reward=low+Math.floor(Math.random()*(maxReward-low+1));
+
+miningNow=true;
+el("mineBtn").disabled=true;
+el("mineStatus").textContent="Recompensa elegida: "+fmt(reward)+" NVK. Minando…";
+
+try{
+let previous=blocks.length?blocks[blocks.length-1].hash:"GENESIS-NOVAK";
+let timestamp=new Date().toISOString();
+let nonce=0,hash="",block;
+
+do{
+block={height,previousHash:previous,timestamp,miner,reward,nonce};
+hash=sha256(payload(block));
+nonce++;
+if(nonce%500===0){
+el("mineStatus").textContent="Buscando hash… Intentos: "+nonce;
+await new Promise(r=>setTimeout(r,0))
+}
+}while(!hash.startsWith(PREFIX));
+
+block.hash=hash;
+block.nonce=nonce-1;
+
+await sync();
+
+if(blocks.length+1!==height||(blocks.length?blocks[blocks.length-1].hash:"GENESIS-NOVAK")!==previous)
+throw Error("Otro dispositivo añadió un bloque primero. Vuelve a intentar.");
+
+await postEvent({type:"block",block});
+await sync();
+
+el("mineStatus").textContent="Bloque #"+height+" compartido. Recompensa: "+fmt(reward)+" NVK."
+}catch(e){
+el("mineStatus").textContent=e.message
+}
+
+miningNow=false;
+el("mineBtn").disabled=false
+});
+
+el("validateBtn").addEventListener("click",()=>{
+let total=0,prev="GENESIS-NOVAK",ok=true,msg="";
+
+for(let i=0;i<blocks.length;i++){
+let b=blocks[i];
+let maxR=Math.min(rewardAt(i+1),MAX-total);
+let minR=Math.ceil(maxR/2);
+
+if(b.height!==i+1||b.previousHash!==prev||!Number.isSafeInteger(b.reward)||b.reward<minR||b.reward>maxR||sha256(payload(b))!==b.hash||!b.hash.startsWith(PREFIX)){
+ok=false;
+msg="Bloque #"+(i+1)+" no válido.";
+break
+}
+
+total+=b.reward;
+prev=b.hash
+}
+
+el("validationStatus").textContent=ok?"✓ Cadena compartida válida en esta demostración. Bloques: "+blocks.length:"✕ "+msg;
+el("validationStatus").style.color=ok?"#8df0c2":"#ff9d9d"
+});
+
+el("searchBtn").addEventListener("click",()=>{
+let q=el("blockSearch").value.trim().toLowerCase();
+let b=blocks.find(x=>String(x.height)===q||String(x.hash).toLowerCase()===q);
+
+el("searchResult").innerHTML=b?
+'<b>Bloque #'+b.height+'</b><div class="addr">Hash: '+safe(b.hash)+'<br>Hash anterior: '+safe(b.previousHash)+'<br>Recompensa: '+fmt(b.reward)+' NVK<br>Minero: '+safe(wallets[b.miner]?.name||"Desconocido")+'<br>Fecha: '+safe(b.timestamp)+'<br>Nonce: '+b.nonce+'</div>':
+'No se encontró ese bloque.'
+});
+
+sync();
+setInterval(sync,7000);
+})();
+</script>
+</body>
+</html>
